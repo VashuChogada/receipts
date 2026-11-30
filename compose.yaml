@@ -1,0 +1,46 @@
+# Receipts on any machine with Docker:
+#
+#   cp .env.example .env      # then edit it
+#   docker compose up -d                       # http://<server>:8491
+#   docker compose --profile https up -d       # also https://<server>:8493
+#
+# Your receipts end up in ./data (back up ./data/receipts).
+services:
+  receipts:
+    build: .
+    image: receipts:latest
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT_PUBLISHED:-8491}:8491"
+      # Served by the caddy service below, which shares this container's network.
+      - "${HTTPS_PORT:-8493}:${HTTPS_PORT:-8493}"
+    volumes:
+      - ${RECEIPTS_DATA:-./data}:/data
+    environment:
+      TZ: ${TZ:-UTC}
+      DATE_ORDER: ${DATE_ORDER:-MDY}
+      CURRENCY: ${CURRENCY:-USD}
+      AUTO_FILE: ${AUTO_FILE:-on}
+      SEMANTIC_SEARCH: ${SEMANTIC_SEARCH:-on}
+      MODEL_IDLE_MINUTES: ${MODEL_IDLE_MINUTES:-5}
+      SESSION_DAYS: ${SESSION_DAYS:-90}
+      OMP_THREAD_LIMIT: "1"
+    mem_limit: 1g
+
+  # Optional HTTPS with Caddy's own local CA (docs/setup.md). It joins the
+  # app's network namespace, so it reaches the app on 127.0.0.1 as it does on
+  # a single host.
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    network_mode: "service:receipts"
+    depends_on: [receipts]
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${CADDY_DATA:-./caddy-data}:/data
+    environment:
+      RECEIPTS_HOST: ${RECEIPTS_HOST:-localhost}
+      HTTPS_PORT: ${HTTPS_PORT:-8493}
+      APP_PORT: "8491"
+    mem_limit: 64m

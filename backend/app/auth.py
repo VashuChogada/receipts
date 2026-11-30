@@ -162,10 +162,9 @@ throttle = LoginThrottle()
 
 
 def client_ip(request: Request) -> str:
-    # Caddy sets X-Forwarded-For; the app only listens on 127.0.0.1 behind it.
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    # uvicorn's --proxy-headers already swaps in X-Forwarded-For, but only when
+    # the request came through a trusted proxy (FORWARDED_ALLOW_IPS), so a
+    # client talking to the app directly can't pick its own address.
     return request.client.host if request.client else "unknown"
 
 

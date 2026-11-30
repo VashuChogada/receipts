@@ -1,0 +1,14 @@
+.git
+.claude
+.env
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+backend/.venv
+backend/.models
+backend/data*
+backend/tests
+frontend/dist
+docs
+data
+caddy-data

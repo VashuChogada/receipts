@@ -34,29 +34,34 @@ The reading happens on your server. Nothing is sent anywhere else.
 
 ## Setup
 
-It runs on a Zima box under [zima-hub](https://github.com/VashuChogada/zima-hub),
-which builds it from this repo and runs it in standard Docker images. Nothing
-is built on your PC.
+It runs anywhere Docker does: a NAS, a Raspberry Pi 4/5, an old PC.
 
 ```bash
-node <zima-hub>/cli/zima.mjs add app receipts VashuChogada/receipts --dir deploy/receipts
-node <zima-hub>/cli/zima.mjs add app receipts-https VashuChogada/receipts --dir deploy/https
+git clone https://github.com/VashuChogada/receipts && cd receipts
+cp .env.example .env        # your server's IP, time zone, date order, currency
+docker compose up -d
 ```
 
-Then open `https://<your-server>:8493` (or the hub's LAN port for it, from `zima status`) and create the
-first account. The first start takes a few minutes while it installs what it
-needs; watch it with `zima logs apps/receipts`. After that, every push to
-`main` deploys by itself.
+Open `http://<your-server>:8491` and create the first account. The first start
+takes a few minutes while it downloads its search model; watch it with
+`docker compose logs -f`. To update: `git pull && docker compose up -d --build`.
 
-Settings (time zone, date order, currency) are the `vars` in
-[deploy/receipts/zima.json](deploy/receipts/zima.json). Details are in
-[docs/setup.md](docs/setup.md).
+For a live camera viewfinder and installing it as a phone app, turn on HTTPS
+with `docker compose --profile https up -d` and open `https://<your-server>:8493`
+([docs/setup.md](docs/setup.md#optional-https-for-phones)).
+
+Without compose, the image is just the repo's `Dockerfile`:
+
+```bash
+docker build -t receipts .
+docker run -d -p 8491:8491 -v "$PWD/data:/data" -e TZ=America/Chicago receipts
+```
 
 ## Backups
 
-Everything that matters is in `Data/apps/receipts/data/receipts/` on the box: the pictures and
-a `.json` file next to each one. Copy that folder somewhere now and then. If
-the database is ever lost, the app rebuilds it from those files.
+Everything that matters is in `data/receipts/`: the pictures and a `.json`
+file next to each one. Copy that folder somewhere now and then. If the
+database is ever lost, the app rebuilds it from those files.
 
 ## How it works
 
@@ -67,10 +72,9 @@ embedding model (bge-small) so "coffee" also finds a Starbucks receipt. Both
 models load only when needed and unload after a few minutes, so the app idles
 at about 60 MB of memory.
 
-It runs in two containers. The app's image is built by the hub on each
-deploy from `deploy/receipts/Dockerfile` (`python:3.12-slim` with Tesseract
-and the Python packages in it); Caddy runs from the standard
-`caddy:2-alpine`.
+It's one image (`python:3.12-slim` with Tesseract and the Python packages,
+and the web app built in), plus the standard `caddy:2-alpine` for optional
+HTTPS.
 It's meant for your home network only, and turns away requests from the
 internet.
 

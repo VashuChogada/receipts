@@ -1,8 +1,7 @@
 #!/bin/sh
-# How the receipts app starts in its image (deploy/receipts/Dockerfile, which
-# zima-hub builds on each deploy with Tesseract, poppler and the Python
-# packages in it). What's left to do here lives in the data folder, so it
-# happens once:
+# How the receipts app starts in its image (the Dockerfile at the repo root,
+# which has Tesseract, poppler and the Python packages in it). What's left to
+# do here lives in the data folder, so it happens once:
 #
 #   the search model   /data/models, downloaded once (67 MB)
 #   the OCR model      /data/models/rapidocr (31 MB, fetched from RapidOCR on first use)
