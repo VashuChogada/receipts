@@ -1,5 +1,6 @@
 # Receipts' own Caddy (docs/setup.md). The ports and the server's LAN address
-# come from the environment (deploy/https/zima.json); the defaults are below.
+# come from the environment (compose.yaml or the host's own config); the
+# defaults are below.
 #
 #   https://<host>:8493   the app, with a certificate from Caddy's own local CA.
 #                         Phones that trust /ca.crt get the live camera
@@ -36,8 +37,8 @@
 	reverse_proxy 127.0.0.1:{$APP_PORT:8491}
 }
 
-# Loopback only: zima-hub's own LAN port for this app (deploy/https/zima.json)
-# proxies here. Phones and the PC use the https address.
+# Loopback only: for a host that puts its own proxy in front (HTTP_PORT).
+# Phones and the PC use the https address.
 http://127.0.0.1:{$HTTP_PORT:8490} {
 	import app
 }
